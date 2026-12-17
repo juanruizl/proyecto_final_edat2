@@ -1,17 +1,7 @@
-"""Asignación: qué camión va a cada emergencia.
-
-Las dos funciones reciben la misma matriz tiempos[i][j] (minutos del camión i a
-la emergencia j) y devuelven un diccionario {emergencia: camión}.
-"""
 from rutas import dijkstra
 
 
 def matriz_tiempos(grafo, camiones, emergencias):
-    """tiempos[i][j] = minutos que tarda el camión i en llegar a la emergencia j.
-
-    Basta un Dijkstra por emergencia: las calles son de doble sentido, así que
-    la distancia de la emergencia al camión es la misma que la del camión a ella.
-    """
     tiempos = [[0] * len(emergencias) for _ in camiones]
     for j, e in enumerate(emergencias):
         dist, _ = dijkstra(grafo, e["barrio"])
@@ -21,11 +11,7 @@ def matriz_tiempos(grafo, camiones, emergencias):
 
 
 def voraz(tiempos):
-    """Las emergencias se atienden por orden de llegada y cada una se lleva
-    el camión libre más cercano. Rápido, pero no siempre óptimo.
-
-    Coste: O(n·m), n camiones y m emergencias.
-    """
+   
     libres = set(range(len(tiempos)))
     asignacion = {}
     columnas = len(tiempos[0]) if tiempos else 0
@@ -39,16 +25,13 @@ def voraz(tiempos):
 
 
 def hungaro(costes):
-    """Algoritmo húngaro (Kuhn-Munkres), la versión O(n³) vista en clase (S18).
-
-    Recibe una matriz cuadrada y devuelve {columna: fila} con el coste total mínimo.
-    """
+    
     n, INF = len(costes), float("inf")
-    u, v, fila_de = [0] * (n + 1), [0] * (n + 1), [0] * (n + 1)   # u, v: lo restado a filas y columnas
-    for i in range(1, n + 1):            # se mete una fila cada vez
+    u, v, fila_de = [0] * (n + 1), [0] * (n + 1), [0] * (n + 1)   
+    for i in range(1, n + 1):            
         fila_de[0], j0 = i, 0
         minv, previa, usada = [INF] * (n + 1), [0] * (n + 1), [False] * (n + 1)
-        while True:                      # Dijkstra sobre costes reducidos
+        while True:                     
             usada[j0] = True
             i0, delta, j1 = fila_de[j0], INF, 0
             for j in range(1, n + 1):
@@ -58,16 +41,16 @@ def hungaro(costes):
                         minv[j], previa[j] = reducido, j0
                     if minv[j] < delta:
                         delta, j1 = minv[j], j
-            for j in range(n + 1):       # el paso 4: restar delta, sumarlo en los cruces
+            for j in range(n + 1):       
                 if usada[j]:
                     u[fila_de[j]] += delta
                     v[j] -= delta
                 else:
                     minv[j] -= delta
             j0 = j1
-            if fila_de[j0] == 0:         # columna libre: hay camino
+            if fila_de[j0] == 0:         
                 break
-        while j0:                        # camino de aumento: reasignar hacia atrás
+        while j0:                        
             j1 = previa[j0]
             fila_de[j0] = fila_de[j1]
             j0 = j1
@@ -75,11 +58,7 @@ def hungaro(costes):
 
 
 def optimo(tiempos):
-    """Asignación óptima con el húngaro, aunque haya distinto número de camiones y emergencias.
-
-    El húngaro necesita una matriz cuadrada: se rellena con camiones o emergencias
-    ficticios de coste 0. La emergencia que se lleva un camión ficticio espera.
-    """
+    
     n = len(tiempos)
     m = len(tiempos[0]) if n else 0
     if n == 0 or m == 0:

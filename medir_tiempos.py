@@ -1,8 +1,3 @@
-"""Análisis empírico: cuánto tardan los algoritmos y cuánto se equivoca el voraz.
-
-Se ejecuta con: python medir_tiempos.py
-Los milisegundos dependen del ordenador; lo importante es cómo crecen.
-"""
 import random
 import time
 from itertools import permutations

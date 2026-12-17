@@ -1,7 +1,3 @@
-"""RescueOpt: el menú. Lo único que habla con el usuario.
-
-app.py no sabe SQL ni Dijkstra: llama a db.py, rutas.py y asignacion.py.
-"""
 import db
 from asignacion import matriz_tiempos, optimo, total_minutos, voraz
 from rutas import cargar_grafo, camino, dijkstra
@@ -22,7 +18,6 @@ def ver_emergencias():
 
 
 def pedir_barrio(grafo, texto):
-    """Pide un barrio hasta que exista en el mapa."""
     while True:
         barrio = input(texto).strip()
         if barrio in grafo:
